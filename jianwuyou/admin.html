@@ -68,8 +68,25 @@ uni-toast{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;display:block
       if(k==='src'){var m=typeof val==='string'&&/\/([\w.-]+\.png)$/.exec(val);if(m&&window.__JWY_ICONS__[m[1]]) val=window.__JWY_ICONS__[m[1]];}
       return s.value.call(this,k,val);};}
   }catch(e){}
-  function sweep(){ try{ document.querySelectorAll('uni-image').forEach(function(b){ if(b.querySelector('img[src^="data:"]')) b.style.opacity='1' }) }catch(e){} }
-  setInterval(sweep,400); window.addEventListener('load',sweep); document.addEventListener('DOMContentLoaded',sweep);
+  function fix(el){
+    try{
+      var a=el.getAttribute('src')||''
+      var m=/\/([\w.-]+\.png)(\?|$)/.exec(a)
+      if(m&&window.__JWY_ICONS__[m[1]]) el.setAttribute('src',window.__JWY_ICONS__[m[1]])
+    }catch(e){}
+  }
+  function sweep(){
+    try{
+      document.querySelectorAll('uni-image').forEach(function(b){
+        fix(b)
+        var im=b.querySelector('img')
+        if(im){ fix(im); if(/^data:/.test(im.getAttribute('src')||'')) b.style.opacity='1' }
+      })
+      document.querySelectorAll('img').forEach(fix)
+    }catch(e){}
+  }
+  setInterval(sweep,300); window.addEventListener('load',sweep); document.addEventListener('DOMContentLoaded',sweep);
+  try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}) }catch(e){}
 })()</script>
 <script>
 (function () {
